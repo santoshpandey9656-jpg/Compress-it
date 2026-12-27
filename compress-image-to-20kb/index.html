@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compress Image to 20KB Online — Free SSC, Exam & Signature Tool</title>
+  <meta name="description" content="Compress JPG, PNG, and WebP images to exactly 20KB online for SSC, JEE, NEET, exam forms, and signatures. 100% private in your browser, no upload required." />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <style>
+    :root { --bg:#f4f6fb; --card:#fff; --text:#111827; --muted:#6b7280; --primary:#2563eb; --primary-hover:#1d4ed8; --success:#059669; --border:#e5e7eb; --danger:#dc2626; --radius:14px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:20px 16px 40px; }
+    .container { max-width:960px; margin:0 auto; }
+    header { text-align:center; margin-bottom:24px; }
+    .badge { display:inline-flex; align-items:center; gap:6px; background:#ecfdf5; color:var(--success); border:1px solid #a7f3d0; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:600; margin-bottom:12px; }
+    h1 { font-size:clamp(24px,4vw,34px); font-weight:800; letter-spacing:-0.02em; }
+    header p { color:var(--muted); margin-top:6px; font-size:15px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:22px; box-shadow:0 4px 20px rgba(0,0,0,0.04); margin-bottom:20px; }
+    .nav-links { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+    .nav-links a { font-size:13px; font-weight:600; color:var(--primary); text-decoration:none; padding:5px 12px; border:1px solid #bfdbfe; border-radius:999px; background:#eff6ff; }
+    .nav-links a:hover { background:var(--primary); color:#fff; }
+    .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:18px; align-items:end; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151; }
+    input[type="number"], select { width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; font-size:15px; outline:none; background:#fff; }
+    .checkbox-wrap { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; cursor:pointer; padding-bottom:10px; }
+    .checkbox-wrap input { width:17px; height:17px; accent-color:var(--primary); }
+    .dropzone { border:2px dashed #93c5fd; background:#eff6ff; border-radius:var(--radius); padding:36px 20px; text-align:center; cursor:pointer; transition:0.2s; }
+    .dropzone.dragover { background:#dbeafe; border-color:var(--primary); }
+    .dropzone h2 { font-size:18px; margin-bottom:6px; color:#1e3a8a; }
+    .dropzone p { font-size:14px; color:#4b5563; }
+    #fileInput { display:none; }
+    .action-bar { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; margin-bottom:16px; }
+    .btn { border:none; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-success { background:var(--success); color:#fff; }
+    .btn-danger { background:#fee2e2; color:var(--danger); }
+    .results-grid { display:grid; gap:16px; }
+    .result-item { border:1px solid var(--border); border-radius:12px; padding:14px; background:#fafafa; }
+    .result-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .file-name { font-weight:700; font-size:14px; word-break:break-all; }
+    .stats { font-size:13px; color:var(--muted); }
+    .saving { color:var(--success); font-weight:700; }
+    .preview-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:600px) { .preview-pair { grid-template-columns:1fr; } }
+    .preview-box { background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px; text-align:center; }
+    .preview-box img { max-width:100%; max-height:220px; object-fit:contain; border-radius:6px; background:#f3f4f6; }
+    .preview-label { font-size:12px; font-weight:600; color:#374151; margin-top:6px; }
+    .seo-box h3 { font-size:18px; margin-bottom:8px; }
+    .seo-box ul { padding-left:20px; color:#374151; font-size:14px; margin-bottom:16px; }
+    details { border-top:1px solid var(--border); padding:10px 0; font-size:14px; }
+    summary { font-weight:600; cursor:pointer; }
+    details p { color:var(--muted); margin-top:6px; }
+    footer { text-align:center; margin-top:28px; font-size:13px; color:var(--muted); }
+    footer a { color:#374151; text-decoration:none; margin:0 8px; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">🔒 100% Private — Your file never leaves your browser</div>
+      <h1>Compress Image to 20KB Online</h1>
+      <p>Reduce JPG, PNG, and WebP photos or signatures to under 20KB for SSC, exam, and job forms.</p>
+      <div class="nav-links">
+        <a href="/">Home (Custom KB)</a>
+        <a href="/compress-image-to-50kb/">50KB Tool</a>
+        <a href="/compress-image-to-100kb/">100KB Tool</a>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <div>
+          <label for="targetKb">Target Size (KB)</label>
+          <input type="number" id="targetKb" value="20" min="5" max="10000" />
+        </div>
+        <div>
+          <label for="outputFormat">Output Format</label>
+          <select id="outputFormat">
+            <option value="image/jpeg">JPG (Best for Forms)</option>
+            <option value="image/webp">WebP (Smallest Size)</option>
+          </select>
+        </div>
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="strictUnder" checked />
+          Strict: Keep strictly under 20 KB
+        </label>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <h2>Click to Upload, Drag &amp; Drop, or Press Ctrl+V</h2>
+        <p>Pre-set to <strong>20 KB</strong> • Supports JPG, PNG, WebP</p>
+        <input type="file" id="fileInput" accept="image/*" multiple />
+      </div>
+    </div>
+
+    <div class="card" id="resultsCard" style="display:none;">
+      <div class="action-bar">
+        <strong id="statusText">Ready</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="recompressBtn">Re-compress All</button>
+          <button class="btn btn-success" id="downloadAllBtn">Download All (ZIP)</button>
+          <button class="btn btn-danger" id="clearBtn">Clear</button>
+        </div>
+      </div>
+      <div class="results-grid" id="resultsGrid"></div>
+    </div>
+
+    <div class="card seo-box">
+      <h3>How to compress an image to 20KB</h3>
+      <ul>
+        <li>Target size is already pre-set to <strong>20 KB</strong> for SSC, railway, and exam signature uploads.</li>
+        <li>Upload, drag-and-drop, or paste (<code>Ctrl+V</code>) your photo or signature.</li>
+        <li>Download your compressed JPG file ready for form upload.</li>
+      </ul>
+
+      <details>
+        <summary>Can I use this 20KB image for SSC and government exam signatures?</summary>
+        <p>Yes. Most Indian exam portals require signatures between 10KB and 20KB in JPG format. Keep the "Strict" checkbox enabled so your file stays under 20KB.</p>
+      </details>
+      <details>
+        <summary>Is my photo safe on this website?</summary>
+        <p>Yes. Compression happens locally inside your browser using HTML5 Canvas. Your images are never uploaded to any server.</p>
+      </details>
+      <details>
+        <summary>What if my photo is very large (e.g., 5MB)?</summary>
+        <p>The tool automatically uses binary search compression and smart resizing to bring even large photos down under 20KB while keeping them readable.</p>
+      </details>
+    </div>
+
+    <footer>
+      <p><a href="/">Main Compressor</a> | <a href="mailto:santoshpandey9656@gmail.com">Contact</a></p>
+      <p style="margin-top:8px;">© <span id="year"></span> Exact KB Image Compressor</p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const targetKbInput = document.getElementById('targetKb');
+    const formatSelect = document.getElementById('outputFormat');
+    const strictCheck = document.getElementById('strictUnder');
+    const resultsCard = document.getElementById('resultsCard');
+    const resultsGrid = document.getElementById('resultsGrid');
+    const statusText = document.getElementById('statusText');
+    let items = [];
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', e => { e.preventDefault(); dropzone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+    fileInput.addEventListener('change', e => handleFiles(e.target.files));
+    window.addEventListener('paste', e => {
+      const files = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+      if (files.length) handleFiles(files);
+    });
+
+    document.getElementById('recompressBtn').addEventListener('click', async () => {
+      if (!items.length) return;
+      statusText.textContent = 'Re-compressing...';
+      for (const item of items) {
+        if (item.compUrl) URL.revokeObjectURL(item.compUrl);
+        const res = await compressImage(item.file);
+        item.compBlob = res.blob; item.compUrl = URL.createObjectURL(res.blob); item.outName = res.name;
+      }
+      renderResults();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      items.forEach(i => { URL.revokeObjectURL(i.origUrl); if (i.compUrl) URL.revokeObjectURL(i.compUrl); });
+      items = []; resultsGrid.innerHTML = ''; resultsCard.style.display = 'none'; fileInput.value = '';
+    });
+
+    document.getElementById('downloadAllBtn').addEventListener('click', async () => {
+      if (!items.length || typeof JSZip === 'undefined') return;
+      const zip = new JSZip();
+      items.forEach(i => zip.file(i.outName, i.compBlob));
+      const content = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(content); a.download = `compressed-${targetKbInput.value}kb.zip`; a.click();
+    });
+
+    async function handleFiles(fileList) {
+      const files = [...fileList].filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      resultsCard.style.display = 'block';
+      statusText.textContent = `Compressing ${files.length} image(s)...`;
+      for (const file of files) {
+        const res = await compressImage(file);
+        items.push({ id: crypto.randomUUID(), file, origUrl: URL.createObjectURL(file), compBlob: res.blob, compUrl: URL.createObjectURL(res.blob), outName: res.name });
+      }
+      renderResults();
+    }
+
+    function loadImg(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(); const url = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = reject; img.src = url;
+      });
+    }
+    function canvasToBlob(canvas, mime, quality) { return new Promise(resolve => canvas.toBlob(resolve, mime, quality)); }
+
+    async function compressImage(file) {
+      const img = await loadImg(file);
+      const targetBytes = Math.max(5, Number(targetKbInput.value) || 20) * 1024;
+      const mime = formatSelect.value; const strict = strictCheck.checked;
+      const ext = mime === 'image/webp' ? 'webp' : 'jpg';
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      const name = `${baseName}-${Math.round(targetBytes / 1024)}kb.${ext}`;
+      let scale = 1.0, bestBlob = null;
+      for (let pass = 0; pass < 6; pass++) {
+        const canvas = document.createElement('canvas');
+        const w = Math.max(50, Math.round(img.width * scale));
+        const h = Math.max(50, Math.round(img.height * scale));
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
+        ctx.drawImage(img, 0, 0, w, h);
+        let low = 0.05, high = 0.96, candidate = null;
+        for (let i = 0; i < 8; i++) {
+          const mid = (low + high) / 2;
+          const blob = await canvasToBlob(canvas, mime, mid);
+          if (blob.size <= targetBytes) { candidate = blob; low = mid; } else { high = mid; }
+        }
+        if (candidate) { bestBlob = candidate; break; }
+        const lowest = await canvasToBlob(canvas, mime, 0.05);
+        bestBlob = lowest;
+        if (!strict && lowest.size <= targetBytes * 1.15) break;
+        scale *= 0.78;
+      }
+      return { blob: bestBlob, name };
+    }
+
+    function formatKB(bytes) { return (bytes / 1024).toFixed(1) + ' KB'; }
+    function renderResults() {
+      statusText.textContent = `${items.length} image(s) compressed`;
+      resultsGrid.innerHTML = items.map(item => {
+        const savedPct = Math.round((1 - item.compBlob.size / item.file.size) * 100);
+        const savedText = savedPct >= 0 ? `Saved ${savedPct}%` : `Expanded ${Math.abs(savedPct)}%`;
+        return `
+          <div class="result-item">
+            <div class="result-header">
+              <div>
+                <div class="file-name">${item.outName}</div>
+                <div class="stats">${formatKB(item.file.size)} → <strong>${formatKB(item.compBlob.size)}</strong> (<span class="saving">${savedText}</span>)</div>
+              </div>
+              <a class="btn btn-primary" href="${item.compUrl}" download="${item.outName}">Download</a>
+            </div>
+            <div class="preview-pair">
+              <div class="preview-box"><img src="${item.origUrl}" alt="Original" /><div class="preview-label">Original (${formatKB(item.file.size)})</div></div>
+              <div class="preview-box"><img src="${item.compUrl}" alt="Compressed" /><div class="preview-label">Compressed (${formatKB(item.compBlob.size)})</div></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
