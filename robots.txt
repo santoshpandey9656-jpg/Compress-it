@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://compress-it.kbtools.workers.dev/sitemap.xml
