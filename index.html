@@ -1,542 +1,437 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Exact KB Image Compressor — Free Online Tool</title>
-  <meta name="description" content="Compress JPG, PNG, and WebP images to an exact KB size (20KB, 50KB, 100KB) privately in your browser. No upload, no login, 100% free." />
+  <title>Exact KB Image Compressor Pro — 50+ Free Browser Tools</title>
+  <meta name="description" content="Compress, resize, rotate, filter, watermark, and convert JPG, PNG, and WebP images to exact KB size online. 100% private in your browser." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <style>
     :root {
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --success: #059669;
-      --danger: #dc2626;
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --radius: 20px;
+      --text:#0f172a; --muted:#64748b; --primary:#2563eb; --success:#059669; --danger:#dc2626;
+      --glass-bg:rgba(255,255,255,0.75); --glass-border:rgba(255,255,255,0.88);
+      --input-bg:rgba(255,255,255,0.92); --chip-bg:rgba(255,255,255,0.7);
+      --bg1:#dbeafe; --bg2:#e0e7ff; --bg3:#f0f9ff; --base:#f8fafc; --radius:18px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [data-theme="dark"] {
+      --text:#f1f5f9; --muted:#94a3b8; --primary:#3b82f6; --success:#10b981; --danger:#f87171;
+      --glass-bg:rgba(15,23,42,0.72); --glass-border:rgba(148,163,184,0.22);
+      --input-bg:rgba(30,41,59,0.92); --chip-bg:rgba(30,41,59,0.75);
+      --bg1:#1e293b; --bg2:#0f172a; --bg3:#172554; --base:#020617;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-      padding: 28px 16px 48px;
-      background:
-        radial-gradient(at 0% 0%, #dbeafe 0px, transparent 50%),
-        radial-gradient(at 100% 0%, #e0e7ff 0px, transparent 50%),
-        radial-gradient(at 50% 100%, #f0f9ff 0px, transparent 50%),
-        #f8fafc;
-      background-attachment: fixed;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      color:var(--text); line-height:1.5; min-height:100vh; padding:22px 14px 48px;
+      background:radial-gradient(at 0% 0%,var(--bg1) 0px,transparent 50%),radial-gradient(at 100% 0%,var(--bg2) 0px,transparent 50%),radial-gradient(at 50% 100%,var(--bg3) 0px,transparent 50%),var(--base);
+      background-attachment:fixed; transition:background 0.25s,color 0.25s;
     }
-    .container { max-width: 900px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 26px; }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(236, 253, 245, 0.85);
-      backdrop-filter: blur(8px);
-      color: var(--success);
-      border: 1px solid rgba(167, 243, 208, 0.9);
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.08);
-    }
-    h1 {
-      font-size: clamp(26px, 4.5vw, 38px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #0f172a;
-    }
-    header p { color: var(--muted); margin-top: 8px; font-size: 15px; }
-    .nav-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 16px;
-    }
-    .nav-links a {
-      font-size: 13px;
-      font-weight: 600;
-      color: #1e293b;
-      text-decoration: none;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-      transition: all 0.2s ease;
-    }
-    .nav-links a:hover {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      transform: translateY(-1px);
-    }
-    .card {
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
-    }
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-      align-items: end;
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
-    }
-    input[type="number"], select {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 12px;
-      font-size: 15px;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.9);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input[type="number"]:focus, select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-    .checkbox-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #334155;
-      cursor: pointer;
-      padding-bottom: 10px;
-    }
-    .checkbox-wrap input { width: 17px; height: 17px; accent-color: var(--primary); }
-    .dropzone {
-      border: 1.5px dashed rgba(37, 99, 235, 0.45);
-      background: rgba(239, 246, 255, 0.6);
-      border-radius: 16px;
-      padding: 40px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.22s ease;
-    }
-    .dropzone:hover, .dropzone.dragover {
-      background: rgba(219, 234, 254, 0.78);
-      border-color: var(--primary);
-      transform: translateY(-2px);
-    }
-    .dropzone h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #1e3a8a; }
-    .dropzone p { font-size: 14px; color: #475569; }
-    #fileInput { display: none; }
-    .action-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 10px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.18s ease;
-    }
-    .btn:hover { transform: translateY(-1px); filter: brightness(0.96); }
-    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22); }
-    .btn-success { background: var(--success); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2); }
-    .btn-danger { background: rgba(254, 226, 226, 0.9); color: var(--danger); }
-    .results-grid { display: grid; gap: 16px; }
-    .result-item {
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      border-radius: 14px;
-      padding: 16px;
-      background: rgba(255, 255, 255, 0.75);
-    }
-    .result-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .file-name { font-weight: 700; font-size: 14px; word-break: break-all; }
-    .stats { font-size: 13px; color: var(--muted); }
-    .saving { color: var(--success); font-weight: 700; }
-    .preview-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .preview-pair { grid-template-columns: 1fr; } }
-    .preview-box {
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-      border-radius: 12px;
-      padding: 8px;
-      text-align: center;
-    }
-    .preview-box img { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #f1f5f9; }
-    .preview-label { font-size: 12px; font-weight: 600; color: #334155; margin-top: 6px; }
-    .seo-box h3 { font-size: 18px; margin-bottom: 10px; color: #0f172a; }
-    .seo-box ul { padding-left: 20px; color: #334155; font-size: 14px; margin-bottom: 16px; }
-    .seo-box li { margin-bottom: 6px; }
-    details { border-top: 1px solid rgba(148, 163, 184, 0.25); padding: 12px 0; font-size: 14px; }
-    summary { font-weight: 600; cursor: pointer; color: #1e293b; }
-    details p { color: var(--muted); margin-top: 6px; }
-    footer { text-align: center; margin-top: 28px; font-size: 13px; color: var(--muted); }
-    footer a { color: #334155; text-decoration: none; margin: 0 8px; font-weight: 600; }
-    footer a:hover { color: var(--primary); }
-  </style>
-
-
-
+    .container { max-width:980px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+    .badge { display:inline-flex; align-items:center; gap:6px; background:rgba(16,185,129,0.12); color:var(--success); border:1px solid rgba(16,185,129,0.3); padding:5px 12px; border-radius:999px; font-size:12px; font-weight:600; }
+    .theme-btn { background:var(--chip-bg); color:var(--text); border:1px solid var(--glass-border); padding:6px 14px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer; }
+    header { text-align:center; margin-bottom:20px; }
+    h1 { font-size:clamp(24px,4.5vw,36px); font-weight:800; letter-spacing:-0.03em; }
+    header p { color:var(--muted); margin-top:6px; font-size:14px; }
+    .nav-links { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+    .nav-links a { font-size:12px; font-weight:600; color:var(--text); text-decoration:none; padding:5px 12px; border-radius:999px; background:var(--chip-bg); border:1px solid var(--glass-border); }
+    .nav-links a:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .card { background:var(--glass-bg); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border:1px solid var(--glass-border); border-radius:var(--radius); padding:20px; margin-bottom:18px; box-shadow:0 10px 30px rgba(15,23,42,0.08); }
+    .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; border-bottom:1px solid rgba(148,163,184,0.22); padding-bottom:10px; }
+    .tab-btn { background:transparent; color:var(--muted); border:1px solid transparent; padding:7px 14px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:var(--primary); color:#fff; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; align-items:end; }
+    label { display:block; font-size:12px; font-weight:600; margin-bottom:5px; color:var(--muted); }
+    input[type="number"], input[type="text"], select { width:100%; padding:9px 12px; border:1px solid rgba(148,163,184,0.35); border-radius:10px; font-size:14px; color:var(--text); background:var(--input-bg); outline:none; }
+    input[type="color"] { width:100%; height:38px; border:1px solid rgba(148,163,184,0.35); border-radius:10px; background:var(--input-bg); padding:2px; cursor:pointer; }
+    input[type="range"] { width:100%; accent-color:var(--primary); }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .chip { background:var(--chip-bg); color:var(--text); border:1px solid rgba(148,163,184,0.3); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:600; cursor:pointer; }
+    .chip:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .check { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:500; cursor:pointer; padding:8px 0; }
+    .check input { width:16px; height:16px; accent-color:var(--primary); }
+    .dropzone { border:1.5px dashed rgba(37,99,235,0.5); background:rgba(37,99,235,0.06); border-radius:14px; padding:34px 18px; text-align:center; cursor:pointer; margin-top:16px; transition:0.2s; }
+    .dropzone.dragover, .dropzone:hover { background:rgba(37,99,235,0.12); border-color:var(--primary); }
+    .dropzone h2 { font-size:17px; margin-bottom:4px; }
+    .dropzone p { font-size:13px; color:var(--muted); }
+    #fileInput { display:none; }
+    .action-bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .btn { border:none; border-radius:10px; padding:8px 14px; font-size:13px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:0.15s; }
+    .btn:hover { transform:translateY(-1px); filter:brightness(0.95); }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-success { background:var(--success); color:#fff; }
+    .btn-danger { background:rgba(220,38,38,0.14); color:var(--danger); }
+    .btn-ghost { background:var(--chip-bg); color:var(--text); border:1px solid rgba(148,163,184,0.3); }
+    .results-grid { display:grid; gap:14px; }
+    .result-item { border:1px solid rgba(148,163,184,0.25); border-radius:14px; padding:14px; background:var(--chip-bg); }
+    .result-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+    .file-name { font-weight:700; font-size:14px; word-break:break-all; }
+    .stats { font-size:12px; color:var(--muted); margin-top:2px; }
+    .saving { color:var(--success); font-weight:700; }
+    .preview-pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:600px) { .preview-pair { grid-template-columns:1fr; } }
+    .preview-box { background:var(--input-bg); border:1px solid rgba(148,163,184,0.22); border-radius:10px; padding:8px; text-align:center; }
+    .preview-box img { max-width:100%; max-height:210px; object-fit:contain; border-radius:6px; }
+    .preview-label { font-size:11px; font-weight:600; color:var(--muted); margin-top:5px; }
+    footer { text-align:center; margin-top:24px; font-size:12px; color:var(--muted); }
+    footer a { color:var(--text); text-decoration:none; margin:0 6px; font-weight:600; }
   </style>
 </head>
 <body>
   <div class="container">
+    <div class="topbar">
+      <div class="badge">🔒 100% Local Processing — Files Never Leave Your Device</div>
+      <button class="theme-btn" id="themeBtn">🌙 Dark Glass</button>
+    </div>
     <header>
-      <div class="badge">🔒 100% Private — Your file never leaves your browser</div>
-      <h1>Exact KB Image Compressor</h1>
-      <p>Compress JPG, PNG, and WebP photos to an exact KB size for exams, visas, and job forms.</p>
+      <h1>Exact KB Image Compressor Pro</h1>
+      <p>Compress, resize, rotate, filter, watermark & convert JPG, PNG, and WebP images right in your browser.</p>
+      <div class="nav-links">
+        <a href="/compress-image-to-20kb/">20KB Tool</a>
+        <a href="/compress-image-to-50kb/">50KB Tool</a>
+        <a href="/compress-image-to-100kb/">100KB Tool</a>
+      </div>
     </header>
-
     <div class="card">
-      <div class="presets">
-        <button class="preset-btn" data-kb="20">20 KB</button>
-        <button class="preset-btn active" data-kb="50">50 KB</button>
-        <button class="preset-btn" data-kb="100">100 KB</button>
-        <button class="preset-btn" data-kb="200">200 KB</button>
-        <button class="preset-btn" data-kb="500">500 KB</button>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="compress">Compress & Format</button>
+        <button class="tab-btn" data-tab="resize">Resize & Presets</button>
+        <button class="tab-btn" data-tab="transform">Rotate & Filters</button>
+        <button class="tab-btn" data-tab="watermark">Watermark & Export</button>
       </div>
-
-      <div class="controls">
-        <div>
-          <label for="targetKb">Target Size (KB)</label>
-          <input type="number" id="targetKb" value="50" min="5" max="10000" />
+      <div class="tab-panel active" id="tab-compress">
+        <div class="grid">
+          <div>
+            <label for="targetKb">Target Size (KB)</label>
+            <input type="number" id="targetKb" value="50" min="5" max="10000" />
+          </div>
+          <div>
+            <label for="outputFormat">Output Format</label>
+            <select id="outputFormat">
+              <option value="image/jpeg">JPG (Best for Forms)</option>
+              <option value="image/webp">WebP (Smallest Size)</option>
+              <option value="image/png">PNG (Lossless)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bgColor">PNG → JPG Background</label>
+            <input type="color" id="bgColor" value="#ffffff" />
+          </div>
+          <div>
+            <label>Manual Quality Override: <span id="qVal">Auto</span></label>
+            <input type="range" id="manualQ" min="0" max="100" value="0" />
+          </div>
         </div>
-        <div>
-          <label for="outputFormat">Output Format</label>
-          <select id="outputFormat">
-            <option value="image/jpeg">JPG (Best for Forms)</option>
-            <option value="image/webp">WebP (Smallest Size)</option>
-          </select>
+        <div class="chips">
+          <button class="chip kb-chip" data-kb="10">10 KB</button>
+          <button class="chip kb-chip" data-kb="20">20 KB</button>
+          <button class="chip kb-chip" data-kb="30">30 KB</button>
+          <button class="chip kb-chip" data-kb="50">50 KB</button>
+          <button class="chip kb-chip" data-kb="100">100 KB</button>
+          <button class="chip kb-chip" data-kb="200">200 KB</button>
+          <button class="chip kb-chip" data-kb="500">500 KB</button>
+          <button class="chip kb-chip" data-kb="1024">1 MB</button>
         </div>
-        <label class="checkbox-wrap">
-          <input type="checkbox" id="strictUnder" checked />
-          Strict: Keep strictly under target KB
-        </label>
+        <label class="check"><input type="checkbox" id="strictUnder" checked /> Strict: Keep file size strictly under target KB (EXIF auto-stripped)</label>
       </div>
-
+      <div class="tab-panel" id="tab-resize">
+        <div class="grid">
+          <div>
+            <label for="customW">Width (px, 0 = Auto)</label>
+            <input type="number" id="customW" value="0" min="0" max="8000" />
+          </div>
+          <div>
+            <label for="customH">Height (px, 0 = Auto)</label>
+            <input type="number" id="customH" value="0" min="0" max="8000" />
+          </div>
+          <div>
+            <label for="scalePct">Scale Percentage: <span id="scaleVal">100%</span></label>
+            <input type="range" id="scalePct" min="10" max="100" value="100" />
+          </div>
+          <label class="check"><input type="checkbox" id="lockRatio" checked /> Lock Aspect Ratio</label>
+        </div>
+        <div class="chips">
+          <button class="chip preset-chip" data-w="350" data-h="450" data-kb="50">Passport (350×450)</button>
+          <button class="chip preset-chip" data-w="140" data-h="60" data-kb="20">Signature (140×60)</button>
+          <button class="chip preset-chip" data-w="213" data-h="213" data-kb="50">PAN Card</button>
+          <button class="chip preset-chip" data-w="500" data-h="500" data-kb="100">WhatsApp DP</button>
+          <button class="chip preset-chip" data-w="1080" data-h="1080" data-kb="300">Instagram Square</button>
+          <button class="chip preset-chip" data-w="1280" data-h="720" data-kb="500">YouTube Thumb</button>
+          <button class="chip preset-chip" data-w="0" data-h="0" data-kb="50">Reset Size</button>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-transform">
+        <div class="chips" style="margin-bottom:12px;">
+          <button class="btn btn-ghost" id="rotL">↺ Rotate -90°</button>
+          <button class="btn btn-ghost" id="rotR">↻ Rotate +90°</button>
+          <button class="btn btn-ghost" id="flipH">⇄ Flip Horizontal</button>
+          <button class="btn btn-ghost" id="flipV">⇅ Flip Vertical</button>
+          <button class="btn btn-danger" id="resetFx">Reset All</button>
+        </div>
+        <div class="grid">
+          <div><label>Brightness: <span id="bVal">100%</span></label><input type="range" id="fBright" min="50" max="150" value="100" /></div>
+          <div><label>Contrast: <span id="cVal">100%</span></label><input type="range" id="fContrast" min="50" max="150" value="100" /></div>
+          <div><label>Saturation: <span id="sVal">100%</span></label><input type="range" id="fSat" min="0" max="200" value="100" /></div>
+          <div><label>Blur: <span id="blVal">0px</span></label><input type="range" id="fBlur" min="0" max="10" value="0" /></div>
+          <div><label>Hue Rotate: <span id="hVal">0°</span></label><input type="range" id="fHue" min="0" max="360" value="0" /></div>
+        </div>
+        <div class="chips">
+          <label class="check"><input type="checkbox" id="fGray" /> Grayscale</label>
+          <label class="check"><input type="checkbox" id="fSepia" /> Sepia</label>
+          <label class="check"><input type="checkbox" id="fInvert" /> Invert Colors</label>
+        </div>
+      </div>
+      <div class="tab-panel" id="tab-watermark">
+        <div class="grid">
+          <div>
+            <label for="wmText">Watermark Text</label>
+            <input type="text" id="wmText" placeholder="e.g. Sample / Name" />
+          </div>
+          <div>
+            <label for="wmPos">Watermark Position</label>
+            <select id="wmPos">
+              <option value="br">Bottom Right</option>
+              <option value="bl">Bottom Left</option>
+              <option value="tl">Top Left</option>
+              <option value="c">Center</option>
+            </select>
+          </div>
+          <div>
+            <label>Watermark Opacity: <span id="wmOpVal">45%</span></label>
+            <input type="range" id="wmOp" min="10" max="100" value="45" />
+          </div>
+          <div>
+            <label for="nameSuffix">Filename Suffix</label>
+            <input type="text" id="nameSuffix" value="compressed" />
+          </div>
+        </div>
+      </div>
       <div class="dropzone" id="dropzone">
         <h2>Click to Upload, Drag &amp; Drop, or Press Ctrl+V</h2>
-        <p>Supports JPG, PNG, WebP • Multiple images allowed</p>
+        <p>Batch upload supported • JPG, PNG, WebP • Instant browser preview</p>
         <input type="file" id="fileInput" accept="image/*" multiple />
       </div>
     </div>
-
-    <div class="card" id="resultsCard" style="display: none;">
+    <div class="card" id="resultsCard" style="display:none;">
       <div class="action-bar">
         <strong id="statusText">Ready</strong>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" id="recompressBtn">Re-compress All</button>
-          <button class="btn btn-success" id="downloadAllBtn">Download All (ZIP)</button>
-          <button class="btn btn-danger" id="clearBtn">Clear</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="recompressBtn">↻ Re-apply &amp; Compress</button>
+          <button class="btn btn-success" id="downloadAllBtn">⬇ Download All (ZIP)</button>
+          <button class="btn btn-danger" id="clearBtn">✕ Clear All</button>
         </div>
       </div>
       <div class="results-grid" id="resultsGrid"></div>
     </div>
-
-    <div class="card seo-box">
-      <h3>How to use</h3>
-      <ul>
-        <li>Enter your required size (e.g., <strong>20 KB</strong> or <strong>50 KB</strong>) or click a preset button.</li>
-        <li>Upload, drag-and-drop, or paste (<code>Ctrl+V</code>) one or more images.</li>
-        <li>Preview Original vs Compressed side-by-side and download individually or as a ZIP.</li>
-      </ul>
-
-      <details>
-        <summary>Are my images uploaded to any server?</summary>
-        <p>No. All compression runs directly inside your browser using HTML5 Canvas. Your photos stay completely private on your device.</p>
-      </details>
-      <details>
-        <summary>Why is my compressed image slightly under the target KB?</summary>
-        <p>When "Strict: Keep strictly under target KB" is enabled, the engine ensures your file stays safely below the form upload limit.</p>
-      </details>
-      <details>
-        <summary>Does it work for passport photos and signatures?</summary>
-        <p>Yes. Choose JPG format and set 20 KB for signatures or 50 KB for passport photos, depending on your exam or visa form guidelines.</p>
-      </details>
-    </div>
-
     <footer>
-      <p>
-        <a onclick="openModal('privacy')">Privacy Policy</a> |
-        <a onclick="openModal('terms')">Terms</a> |
-        <a onclick="openModal('about')">About</a> |
-        <a onclick="openModal('contact')">Contact</a>
-      </p>
-      <p style="margin-top: 8px;">© <span id="year"></span> Exact KB Image Compressor</p>
+      <p><a href="/">Home</a> | <a href="/compress-image-to-20kb/">20KB</a> | <a href="/compress-image-to-50kb/">50KB</a> | <a href="/compress-image-to-100kb/">100KB</a> | <a href="mailto:santoshpandey9656@gmail.com">Contact</a></p>
+      <p style="margin-top:6px;">© <span id="year"></span> Exact KB Image Compressor Pro</p>
     </footer>
   </div>
-
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
-      <h3 id="modalTitle"></h3>
-      <div id="modalBody"></div>
-      <button class="btn btn-outline" style="margin-top:12px;" onclick="closeModal()">Close</button>
-    </div>
-  </div>
-
   <script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-
-    const dropzone = document.getElementById('dropzone');
-    const fileInput = document.getElementById('fileInput');
-    const targetKbInput = document.getElementById('targetKb');
-    const formatSelect = document.getElementById('outputFormat');
-    const strictCheck = document.getElementById('strictUnder');
-    const resultsCard = document.getElementById('resultsCard');
-    const resultsGrid = document.getElementById('resultsGrid');
-    const statusText = document.getElementById('statusText');
-    const presetBtns = document.querySelectorAll('.preset-btn');
-
-    let items = []; // { id, file, origUrl, compBlob, compUrl, outName }
-
-    presetBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        presetBtns.forEach(b => b.classList.remove('active'));
+    const $ = id => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+    // Theme Toggle
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if (savedTheme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); $('themeBtn').textContent = '☀️ Light Glass'; }
+    $('themeBtn').onclick = () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+      $('themeBtn').textContent = isDark ? '🌙 Dark Glass' : '☀️ Light Glass';
+    };
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn,.tab-panel').forEach(el => el.classList.remove('active'));
         btn.classList.add('active');
-        targetKbInput.value = btn.dataset.kb;
-      });
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      };
     });
-
-    dropzone.addEventListener('click', () => fileInput.click());
-    dropzone.addEventListener('dragover', e => {
-      e.preventDefault();
-      dropzone.classList.add('dragover');
+    // Presets & Chips
+    document.querySelectorAll('.kb-chip').forEach(c => c.onclick = () => { $('targetKb').value = c.dataset.kb; });
+    document.querySelectorAll('.preset-chip').forEach(c => c.onclick = () => {
+      $('customW').value = c.dataset.w; $('customH').value = c.dataset.h; $('targetKb').value = c.dataset.kb;
     });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', e => {
-      e.preventDefault();
-      dropzone.classList.remove('dragover');
-      handleFiles(e.dataTransfer.files);
-    });
-    fileInput.addEventListener('change', e => handleFiles(e.target.files));
-
+    // Range labels
+    const bindRange = (id, labelId, suffix, zeroText) => {
+      $(id).oninput = () => { $(labelId).textContent = (zeroText && $(id).value == 0) ? zeroText : $(id).value + suffix; };
+    };
+    bindRange('manualQ', 'qVal', '%', 'Auto');
+    bindRange('scalePct', 'scaleVal', '%');
+    bindRange('fBright', 'bVal', '%');
+    bindRange('fContrast', 'cVal', '%');
+    bindRange('fSat', 'sVal', '%');
+    bindRange('fBlur', 'blVal', 'px');
+    bindRange('fHue', 'hVal', '°');
+    bindRange('wmOp', 'wmOpVal', '%');
+    // Transform state
+    let rot = 0, flipX = 1, flipY = 1, items = [];
+    $('rotL').onclick = () => { rot = (rot - 90 + 360) % 360; recompressAll(); };
+    $('rotR').onclick = () => { rot = (rot + 90) % 360; recompressAll(); };
+    $('flipH').onclick = () => { flipX *= -1; recompressAll(); };
+    $('flipV').onclick = () => { flipY *= -1; recompressAll(); };
+    $('resetFx').onclick = () => {
+      rot = 0; flipX = 1; flipY = 1;
+      $('fBright').value = 100; $('fContrast').value = 100; $('fSat').value = 100; $('fBlur').value = 0; $('fHue').value = 0;
+      $('bVal').textContent = '100%'; $('cVal').textContent = '100%'; $('sVal').textContent = '100%'; $('blVal').textContent = '0px'; $('hVal').textContent = '0°';
+      $('fGray').checked = false; $('fSepia').checked = false; $('fInvert').checked = false;
+      recompressAll();
+    };
+    // Upload handlers
+    const dropzone = $('dropzone'), fileInput = $('fileInput');
+    dropzone.onclick = () => fileInput.click();
+    dropzone.ondragover = e => { e.preventDefault(); dropzone.classList.add('dragover'); };
+    dropzone.ondragleave = () => dropzone.classList.remove('dragover');
+    dropzone.ondrop = e => { e.preventDefault(); dropzone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); };
+    fileInput.onchange = e => handleFiles(e.target.files);
     window.addEventListener('paste', e => {
-      const files = [...(e.clipboardData?.items || [])]
-        .filter(i => i.type.startsWith('image/'))
-        .map(i => i.getAsFile())
-        .filter(Boolean);
+      const files = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
       if (files.length) handleFiles(files);
     });
-
-    document.getElementById('recompressBtn').addEventListener('click', async () => {
-      if (!items.length) return;
-      statusText.textContent = 'Re-compressing...';
-      for (const item of items) {
-        if (item.compUrl) URL.revokeObjectURL(item.compUrl);
-        const res = await compressImage(item.file);
-        item.compBlob = res.blob;
-        item.compUrl = URL.createObjectURL(res.blob);
-        item.outName = res.name;
-      }
-      renderResults();
-    });
-
-    document.getElementById('clearBtn').addEventListener('click', () => {
-      items.forEach(i => {
-        URL.revokeObjectURL(i.origUrl);
-        if (i.compUrl) URL.revokeObjectURL(i.compUrl);
-      });
-      items = [];
-      resultsGrid.innerHTML = '';
-      resultsCard.style.display = 'none';
-      fileInput.value = '';
-    });
-
-    document.getElementById('downloadAllBtn').addEventListener('click', async () => {
+    $('recompressBtn').onclick = recompressAll;
+    $('clearBtn').onclick = () => {
+      items.forEach(i => { URL.revokeObjectURL(i.origUrl); URL.revokeObjectURL(i.compUrl); });
+      items = []; $('resultsGrid').innerHTML = ''; $('resultsCard').style.display = 'none'; fileInput.value = '';
+    };
+    $('downloadAllBtn').onclick = async () => {
       if (!items.length || typeof JSZip === 'undefined') return;
-      const zip = new JSZip();
-      items.forEach(i => zip.file(i.outName, i.compBlob));
-      const content = await zip.generateAsync({ type: 'blob' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(content);
-      a.download = `compressed-${targetKbInput.value}kb.zip`;
-      a.click();
-    });
-
+      const zip = new JSZip(); items.forEach(i => zip.file(i.outName, i.compBlob));
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'compressed-images.zip'; a.click();
+    };
     async function handleFiles(fileList) {
       const files = [...fileList].filter(f => f.type.startsWith('image/'));
       if (!files.length) return;
-      resultsCard.style.display = 'block';
-      statusText.textContent = `Compressing ${files.length} image(s)...`;
-
+      $('resultsCard').style.display = 'block';
+      $('statusText').textContent = `Processing ${files.length} image(s)...`;
       for (const file of files) {
         const res = await compressImage(file);
-        items.push({
-          id: crypto.randomUUID(),
-          file,
-          origUrl: URL.createObjectURL(file),
-          compBlob: res.blob,
-          compUrl: URL.createObjectURL(res.blob),
-          outName: res.name
-        });
+        items.push({ id: crypto.randomUUID(), file, origUrl: URL.createObjectURL(file), ...res });
       }
       renderResults();
     }
-
+    async function recompressAll() {
+      if (!items.length) return;
+      $('statusText').textContent = 'Re-compressing...';
+      for (const item of items) {
+        URL.revokeObjectURL(item.compUrl);
+        const res = await compressImage(item.file);
+        Object.assign(item, res);
+      }
+      renderResults();
+    }
     function loadImg(file) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        const url = URL.createObjectURL(file);
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = reject;
-        img.src = url;
+      return new Promise((res, rej) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(url); res(img); };
+        img.onerror = rej; img.src = url;
       });
     }
-
-    function canvasToBlob(canvas, mime, quality) {
-      return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
-    }
-
+    const toBlob = (c, m, q) => new Promise(r => c.toBlob(r, m, q));
     async function compressImage(file) {
       const img = await loadImg(file);
-      const targetBytes = Math.max(5, Number(targetKbInput.value) || 50) * 1024;
-      const mime = formatSelect.value;
-      const strict = strictCheck.checked;
-      const ext = mime === 'image/webp' ? 'webp' : 'jpg';
-      const baseName = file.name.replace(/\.[^/.]+$/, '');
-      const name = `${baseName}-${Math.round(targetBytes / 1024)}kb.${ext}`;
-
-      let scale = 1.0;
-      let bestBlob = null;
-
-      // Try binary search on quality; if still too large, downscale and repeat
-      for (let pass = 0; pass < 6; pass++) {
-        const canvas = document.createElement('canvas');
-        const w = Math.max(50, Math.round(img.width * scale));
-        const h = Math.max(50, Math.round(img.height * scale));
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (mime === 'image/jpeg') {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, w, h);
+      const targetBytes = Math.max(5, Number($('targetKb').value) || 50) * 1024;
+      const mime = $('outputFormat').value, strict = $('strictUnder').checked;
+      const ext = mime === 'image/webp' ? 'webp' : mime === 'image/png' ? 'png' : 'jpg';
+      const suffix = ($('nameSuffix').value || 'compressed').trim();
+      const outName = `${file.name.replace(/\.[^/.]+$/, '')}-${suffix}.${ext}`;
+      const manualQ = Number($('manualQ').value);
+      const swapped = rot === 90 || rot === 270;
+      let baseW = swapped ? img.height : img.width;
+      let baseH = swapped ? img.width : img.height;
+      const pct = (Number($('scalePct').value) || 100) / 100;
+      const cw = Number($('customW').value) || 0, ch = Number($('customH').value) || 0;
+      const lock = $('lockRatio').checked;
+      if (cw > 0 && ch > 0) {
+        if (lock) { const r = Math.min(cw / baseW, ch / baseH); baseW = Math.round(baseW * r); baseH = Math.round(baseH * r); }
+        else { baseW = cw; baseH = ch; }
+      } else if (cw > 0) { baseH = Math.round(baseH * (cw / baseW)); baseW = cw; }
+      else if (ch > 0) { baseW = Math.round(baseW * (ch / baseH)); baseH = ch; }
+      baseW = Math.max(20, Math.round(baseW * pct)); baseH = Math.max(20, Math.round(baseH * pct));
+      const filterStr = `brightness(${$('fBright').value}%) contrast(${$('fContrast').value}%) saturate(${$('fSat').value}%) blur(${$('fBlur').value}px) hue-rotate(${$('fHue').value}deg) ${$('fGray').checked ? 'grayscale(100%)' : ''} ${$('fSepia').checked ? 'sepia(100%)' : ''} ${$('fInvert').checked ? 'invert(100%)' : ''}`.trim();
+      const wmText = $('wmText').value.trim(), wmPos = $('wmPos').value, wmOp = Number($('wmOp').value) / 100;
+      const draw = (w, h) => {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        if (mime === 'image/jpeg') { ctx.fillStyle = $('bgColor').value || '#ffffff'; ctx.fillRect(0, 0, w, h); }
+        ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(rot * Math.PI / 180); ctx.scale(flipX, flipY);
+        ctx.filter = filterStr;
+        const dw = swapped ? h : w, dh = swapped ? w : h;
+        ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+        if (wmText) {
+          ctx.save(); ctx.globalAlpha = wmOp;
+          const fs = Math.max(12, Math.round(Math.min(w, h) * 0.06));
+          ctx.font = `700 ${fs}px sans-serif`; ctx.fillStyle = '#0f172a';
+          const pad = Math.round(fs * 0.8);
+          let x = w - pad, y = h - pad; ctx.textAlign = 'right';
+          if (wmPos === 'bl') { x = pad; y = h - pad; ctx.textAlign = 'left'; }
+          else if (wmPos === 'tl') { x = pad; y = pad + fs; ctx.textAlign = 'left'; }
+          else if (wmPos === 'c') { x = w / 2; y = h / 2; ctx.textAlign = 'center'; }
+          ctx.fillText(wmText, x, y); ctx.restore();
         }
-        ctx.drawImage(img, 0, 0, w, h);
-
-        let low = 0.05, high = 0.96;
-        let candidate = null;
-        for (let i = 0; i < 8; i++) {
-          const mid = (low + high) / 2;
-          const blob = await canvasToBlob(canvas, mime, mid);
-          if (blob.size <= targetBytes) {
-            candidate = blob;
-            low = mid;
-          } else {
-            high = mid;
+        return c;
+      };
+      let bestBlob = null, outW = baseW, outH = baseH;
+      if (mime === 'image/png' || manualQ > 0) {
+        const c = draw(baseW, baseH);
+        bestBlob = await toBlob(c, mime, manualQ > 0 ? manualQ / 100 : 0.92);
+      } else {
+        let scale = 1.0;
+        for (let pass = 0; pass < 6; pass++) {
+          outW = Math.max(30, Math.round(baseW * scale)); outH = Math.max(30, Math.round(baseH * scale));
+          const c = draw(outW, outH);
+          let low = 0.05, high = 0.96, cand = null;
+          for (let i = 0; i < 8; i++) {
+            const mid = (low + high) / 2, b = await toBlob(c, mime, mid);
+            if (b.size <= targetBytes) { cand = b; low = mid; } else high = mid;
           }
+          if (cand) { bestBlob = cand; break; }
+          bestBlob = await toBlob(c, mime, 0.05);
+          if (!strict && bestBlob.size <= targetBytes * 1.15) break;
+          scale *= 0.78;
         }
-
-        if (candidate) {
-          bestBlob = candidate;
-          break;
-        }
-        const lowest = await canvasToBlob(canvas, mime, 0.05);
-        bestBlob = lowest;
-        if (!strict && lowest.size <= targetBytes * 1.15) break;
-        scale *= 0.78;
       }
-
-      return { blob: bestBlob, name };
+      return { compBlob: bestBlob, compUrl: URL.createObjectURL(bestBlob), outName, origW: img.width, origH: img.height, outW, outH };
     }
-
-    function formatKB(bytes) {
-      return (bytes / 1024).toFixed(1) + ' KB';
-    }
-
+    const fmtKB = b => (b / 1024).toFixed(1) + ' KB';
+    window.removeItem = id => {
+      const idx = items.findIndex(i => i.id === id);
+      if (idx > -1) { URL.revokeObjectURL(items[idx].origUrl); URL.revokeObjectURL(items[idx].compUrl); items.splice(idx, 1); renderResults(); }
+    };
+    window.copyImg = async id => {
+      const item = items.find(i => i.id === id); if (!item || !navigator.clipboard) return;
+      try { await navigator.clipboard.write([new ClipboardItem({ [item.compBlob.type]: item.compBlob })]); $('statusText').textContent = 'Copied to clipboard!'; }
+      catch { $('statusText').textContent = 'Copy not supported for this format.'; }
+    };
     function renderResults() {
-      statusText.textContent = `${items.length} image(s) compressed`;
-      resultsGrid.innerHTML = items.map(item => {
-        const savedPct = Math.round((1 - item.compBlob.size / item.file.size) * 100);
-        const savedText = savedPct >= 0 ? `Saved ${savedPct}%` : `Expanded ${Math.abs(savedPct)}%`;
+      if (!items.length) { $('resultsCard').style.display = 'none'; return; }
+      $('statusText').textContent = `${items.length} image(s) ready`;
+      $('resultsGrid').innerHTML = items.map(item => {
+        const pct = Math.round((1 - item.compBlob.size / item.file.size) * 100);
+        const sTxt = pct >= 0 ? `Saved ${pct}%` : `Expanded ${Math.abs(pct)}%`;
         return `
           <div class="result-item">
             <div class="result-header">
               <div>
                 <div class="file-name">${item.outName}</div>
-                <div class="stats">${formatKB(item.file.size)} → <strong>${formatKB(item.compBlob.size)}</strong> (<span class="saving">${savedText}</span>)</div>
+                <div class="stats">${fmtKB(item.file.size)} (${item.origW}×${item.origH}) → <strong>${fmtKB(item.compBlob.size)}</strong> (${item.outW}×${item.outH}) • <span class="saving">${sTxt}</span></div>
               </div>
-              <a class="btn btn-primary" href="${item.compUrl}" download="${item.outName}">Download</a>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-ghost" onclick="copyImg('${item.id}')">Copy</button>
+                <a class="btn btn-primary" href="${item.compUrl}" download="${item.outName}">Download</a>
+                <button class="btn btn-danger" onclick="removeItem('${item.id}')">✕</button>
+              </div>
             </div>
             <div class="preview-pair">
-              <div class="preview-box">
-                <img src="${item.origUrl}" alt="Original" />
-                <div class="preview-label">Original (${formatKB(item.file.size)})</div>
-              </div>
-              <div class="preview-box">
-                <img src="${item.compUrl}" alt="Compressed" />
-                <div class="preview-label">Compressed (${formatKB(item.compBlob.size)})</div>
-              </div>
+              <div class="preview-box"><img src="${item.origUrl}" alt="Original"/><div class="preview-label">Original (${fmtKB(item.file.size)})</div></div>
+              <div class="preview-box"><img src="${item.compUrl}" alt="Compressed"/><div class="preview-label">Output (${fmtKB(item.compBlob.size)})</div></div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-    }
-
-    const modalData = {
-      privacy: {
-        title: 'Privacy Policy',
-        body: '<p>We respect your privacy. All image processing happens locally inside your web browser. We do not upload, store, or view your images on any server.</p><p>We may use basic analytics or display ads in the future to keep this tool free.</p>'
-      },
-      terms: {
-        title: 'Terms of Use',
-        body: '<p>This tool is provided free of charge for personal and professional use. Always double-check your final image size and dimensions before submitting official forms.</p>'
-      },
-      about: {
-        title: 'About Us',
-        body: '<p>Exact KB Image Compressor is a fast, privacy-first utility built to help students, job applicants, and professionals resize images to exact KB limits without logging in.</p>'
-      },
-           contact: {
-        title: 'Contact',
-        body: '<p>Have feedback, suggestions, or feature requests? Reach out to us at <a href="mailto:santoshpandey9656@gmail.com" style="color:#2563eb; font-weight:600;">santoshpandey9656@gmail.com</a>.</p>'
-      }
-
-
-    function openModal(key) {
-      document.getElementById('modalTitle').textContent = modalData[key].title;
-      document.getElementById('modalBody').innerHTML = modalData[key].body;
-      document.getElementById('modalBackdrop').classList.add('open');
-    }
-    function closeModal() {
-      document.getElementById('modalBackdrop').classList.remove('open');
     }
   </script>
 </body>
